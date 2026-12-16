@@ -6,7 +6,7 @@ import { getRayfinClient } from '@/lib/rayfin-client';
 import { ApprovalPanel } from './ApprovalPanel';
 import { JokePanel } from './JokePanel';
 
-const appVersion = '0.9.9.1';
+const appVersion = '0.9.9.2';
 const tabs = ['pipeline', 'approval', 'external', 'version'] as const;
 type Tab = (typeof tabs)[number];
 
@@ -23,6 +23,7 @@ function App() {
   const versionTab = useRef<HTMLButtonElement>(null);
   const { session } = useAuth();
   const { isDark, toggleTheme } = useTheme();
+  const appEnvironment = import.meta.env.VITE_APP_ENVIRONMENT?.trim() || 'Nicht gesetzt';
   const userEmail = session?.user?.email?.trim();
   const hasUserEmail = !!userEmail && userEmail.toLowerCase() !== 'unknown' && userEmail.length <= 320;
 
@@ -87,13 +88,23 @@ function App() {
               Rayfin Orchestrator
             </h1>
           </div>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="rounded-md border border-border px-300 py-200 text-300 focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {isDark ? 'Helles Design' : 'Dunkles Design'}
-          </button>
+          <div className="flex items-center gap-300">
+            <div className="flex flex-col items-end gap-100">
+              <span className="rounded-full border border-border bg-muted px-300 py-200 text-200 font-semibold uppercase tracking-wide text-muted-foreground">
+                Environment: {appEnvironment}
+              </span>
+              <span className="text-200 font-semibold text-muted-foreground">
+                Version {appVersion}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="rounded-md border border-border px-300 py-200 text-300 focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {isDark ? 'Helles Design' : 'Dunkles Design'}
+            </button>
+          </div>
         </header>
 
         <div role="tablist" aria-label="App-Bereiche" className="mb-400 flex gap-200 overflow-x-auto border-b border-border">
@@ -223,6 +234,9 @@ function App() {
         <section id="panel-version" role="tabpanel" aria-labelledby="tab-version" hidden={activeTab !== 'version'} className="rounded-xl border border-border bg-card p-600 shadow-sm sm:p-800">
           <h2 className="text-500 font-semibold">Version {appVersion}</h2>
           <p className="mt-400 text-300 text-muted-foreground">
+            Environment wird als Text im Header angezeigt.
+          </p>
+          <p className="mt-200 text-300 text-muted-foreground">
             Pipeline-Aufrufe werden mit zufälligem Approval-Text in einer gemeinsamen SQL-Historie protokolliert.
             Offene Läufe werden alle 30 Sekunden synchronisiert und lassen sich im Grid sortieren, filtern und seitenweise anzeigen.
           </p>

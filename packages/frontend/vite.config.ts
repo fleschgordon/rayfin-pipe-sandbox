@@ -8,7 +8,7 @@
 import react from '@vitejs/plugin-react-swc';
 import { rayfinLocalDev } from '@microsoft/rayfin-local-dev/vite';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig, type PluginOption } from 'vite';
+import { defineConfig, loadEnv, type PluginOption } from 'vite';
 import license from 'rollup-plugin-license';
 
 import { resolve } from 'path';
@@ -49,65 +49,78 @@ const localNetworkAccessPlugin: PluginOption = {
 };
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-    rayfinLocalDev({ autoLogin: true, sourceActivity: true }),
-    localNetworkAccessPlugin,
-  ],
-  resolve: {
-    alias: {
-      '@': resolve(projectRoot, 'src'),
+export default defineConfig(({ mode }) => {
+  const rayfinEnvironment = loadEnv(
+    mode,
+    resolve(projectRoot, '../../rayfin'),
+    'VITE_APP_ENVIRONMENT'
+  );
+
+  return {
+    define: {
+      'import.meta.env.VITE_APP_ENVIRONMENT': JSON.stringify(
+        rayfinEnvironment.VITE_APP_ENVIRONMENT ?? ''
+      ),
     },
-    // Capability packages are linked during monorepo development. Force their
-    // React imports onto the app's instance so production builds cannot bundle
-    // a second dispatcher and fail hooks at runtime.
-    dedupe: ['react', 'react-dom'],
-  },
-  build: {
-    commonjsOptions: {
-      include: [/node_modules/],
+    plugins: [
+      react(),
+      tailwindcss(),
+      rayfinLocalDev({ autoLogin: true, sourceActivity: true }),
+      localNetworkAccessPlugin,
+    ],
+    resolve: {
+      alias: {
+        '@': resolve(projectRoot, 'src'),
+      },
+      // Capability packages are linked during monorepo development. Force their
+      // React imports onto the app's instance so production builds cannot bundle
+      // a second dispatcher and fail hooks at runtime.
+      dedupe: ['react', 'react-dom'],
     },
-    rollupOptions: {
-      plugins: [
-        license({
-          thirdParty: {
-            multipleVersions: true,
-            output: {
-              file: resolve(projectRoot, 'dist', 'THIRD_PARTY_NOTICES.txt'),
-              template(dependencies) {
-                if (dependencies.length === 0) {
-                  return 'No third-party dependencies.';
-                }
-                return (
-                  'This file was auto-generated at build time.\n\n' +
-                  dependencies
-                    .map((dep) => {
-                      const lines = [
-                        `${dep.name}@${dep.version}`,
-                        `License: ${dep.license || 'UNKNOWN'}`,
-                      ];
-                      if (dep.author) {
-                        lines.push(
-                          `Author: ${typeof dep.author === 'string' ? dep.author : dep.author.text()}`
-                        );
-                      }
-                      if (dep.noticeText) {
-                        lines.push('', 'NOTICE:', dep.noticeText.trim());
-                      }
-                      if (dep.licenseText) {
-                        lines.push('', dep.licenseText.trim());
-                      }
-                      return lines.join('\n');
-                    })
-                    .join('\n\n' + '='.repeat(60) + '\n\n')
-                );
+    build: {
+      commonjsOptions: {
+        include: [/node_modules/],
+      },
+      rollupOptions: {
+        plugins: [
+          license({
+            thirdParty: {
+              multipleVersions: true,
+              output: {
+                file: resolve(projectRoot, 'dist', 'THIRD_PARTY_NOTICES.txt'),
+                template(dependencies) {
+                  if (dependencies.length === 0) {
+                    return 'No third-party dependencies.';
+                  }
+                  return (
+                    'This file was auto-generated at build time.\n\n' +
+                    dependencies
+                      .map((dep) => {
+                        const lines = [
+                          `${dep.name}@${dep.version}`,
+                          `License: ${dep.license || 'UNKNOWN'}`,
+                        ];
+                        if (dep.author) {
+                          lines.push(
+                            `Author: ${typeof dep.author === 'string' ? dep.author : dep.author.text()}`
+                          );
+                        }
+                        if (dep.noticeText) {
+                          lines.push('', 'NOTICE:', dep.noticeText.trim());
+                        }
+                        if (dep.licenseText) {
+                          lines.push('', dep.licenseText.trim());
+                        }
+                        return lines.join('\n');
+                      })
+                      .join('\n\n' + '='.repeat(60) + '\n\n')
+                  );
+                },
               },
             },
-          },
-        }),
-      ],
+          }),
+        ],
+      },
     },
-  },
+  };
 });

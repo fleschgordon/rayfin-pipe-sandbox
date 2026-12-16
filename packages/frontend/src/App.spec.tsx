@@ -48,6 +48,13 @@ describe('App', () => {
     invoke.mockResolvedValue('Fabric hat den Pipeline-Start angenommen.');
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Rayfin Orchestrator' })).toBeVisible();
+    const environment = screen.getByText('Environment: DEV');
+    const headerVersion = environment.nextElementSibling;
+    const themeButton = screen.getByRole('button', { name: /Design/ });
+    expect(environment.parentElement?.children).toHaveLength(2);
+    expect(headerVersion).toHaveTextContent('Version 0.9.9.2');
+    expect(environment.nextElementSibling).toBe(headerVersion);
+    expect(environment.parentElement?.nextElementSibling).toBe(themeButton);
     expect(screen.getByText('user@example.test')).toBeVisible();
     fireEvent.change(screen.getByLabelText('Subject'), { target: { value: 'Hello' } });
     fireEvent.change(screen.getByLabelText('Body'), { target: { value: 'Message' } });
@@ -102,7 +109,7 @@ describe('App', () => {
     expect(screen.getByRole('combobox', { name: 'Sprache' })).toHaveValue('de');
     fireEvent.keyDown(external, { key: 'ArrowRight' });
     expect(version).toHaveFocus();
-    expect(screen.getByRole('heading', { name: 'Version 0.9.9.1' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Version 0.9.9.2' })).toBeVisible();
     fireEvent.keyDown(version, { key: 'ArrowRight' });
     expect(first).toHaveFocus();
     fireEvent.keyDown(first, { key: 'ArrowLeft' });
@@ -119,7 +126,8 @@ describe('App', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('tab', { name: 'Version' }));
     const panel = screen.getByRole('tabpanel', { name: 'Version' });
-    expect(panel).toHaveTextContent('Version 0.9.9.1');
+    expect(panel).toHaveTextContent('Version 0.9.9.2');
+    expect(panel).toHaveTextContent('Environment wird als Text im Header angezeigt');
     expect(panel).toHaveTextContent('Offene Läufe werden alle 30 Sekunden synchronisiert');
     expect(panel).not.toHaveTextContent('MANAMANA');
     const link = screen.getByRole('link', { name: '?' });

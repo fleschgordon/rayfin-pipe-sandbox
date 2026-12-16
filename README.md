@@ -2,7 +2,9 @@
 
 ## Rayfin Orchestrator
 
-### Version 0.9.9.1
+### Version 0.9.9.2
+
+Environment wird als Text im Header angezeigt.
 
 Pipeline-Aufrufe werden mit zufälligem Approval-Text in einer gemeinsamen SQL-Historie protokolliert.
 Offene Läufe werden alle 30 Sekunden synchronisiert und lassen sich im Grid sortieren, filtern und seitenweise anzeigen.
