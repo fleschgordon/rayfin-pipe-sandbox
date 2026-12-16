@@ -19,9 +19,6 @@ services:
       - http://localhost:5173
       - http://127.0.0.1:5173
       - https://game-bloom-3ab0a37983-switzerlandnorth.webapp.fabricapps.net
-      - http://localhost:5174
-      - http://127.0.0.1:5174
-      - https://hot-grove-7fac3d2a33-switzerlandnorth.webapp.fabricapps.net
   data:
     enabled: true
     path: packages/data
