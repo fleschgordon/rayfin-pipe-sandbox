@@ -1,6 +1,8 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
+  /** Deployment environment displayed in the app header. */
+  readonly VITE_APP_ENVIRONMENT?: string;
   /** Rayfin API base URL (e.g. http://localhost:5168). */
   readonly VITE_RAYFIN_API_URL?: string;
   /** Rayfin publishable key (pk-...). */

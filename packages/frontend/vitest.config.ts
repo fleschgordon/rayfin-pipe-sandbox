@@ -6,10 +6,22 @@
 //-----------------------------------------------------------------------
 
 import react from '@vitejs/plugin-react-swc';
+import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { resolve } from 'path';
 
+const rayfinEnvironment = loadEnv(
+  'test',
+  resolve(import.meta.dirname, '../../rayfin'),
+  'VITE_APP_ENVIRONMENT'
+);
+
 export default defineConfig({
+  define: {
+    'import.meta.env.VITE_APP_ENVIRONMENT': JSON.stringify(
+      rayfinEnvironment.VITE_APP_ENVIRONMENT ?? ''
+    ),
+  },
   plugins: [
     react({
       useAtYourOwnRisk_mutateSwcOptions(options) {
