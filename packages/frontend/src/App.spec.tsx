@@ -48,7 +48,9 @@ describe('App', () => {
     invoke.mockResolvedValue('Fabric hat den Pipeline-Start angenommen.');
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Rayfin Orchestrator' })).toBeVisible();
-    const environment = screen.getByText('Environment: DEV');
+    const environment = screen.getByText(
+      `Environment: ${import.meta.env.VITE_APP_ENVIRONMENT?.trim() || 'Nicht gesetzt'}`,
+    );
     const headerVersion = environment.nextElementSibling;
     const themeButton = screen.getByRole('button', { name: /Design/ });
     expect(environment.parentElement?.children).toHaveLength(2);
