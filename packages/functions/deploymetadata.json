@@ -1,0 +1,223 @@
+{
+  "runtime": "TypeScript",
+  "functionsMetadata": [
+    {
+      "name": "startPipeline",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "startPipeline"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<string>",
+        "fabricFunctionParameters": [
+          {
+            "name": "subject",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "body",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "userEmail",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric>",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func(\r\n  'startPipeline',\r\n  async (\r\n    subject: string,\r\n    body: string,\r\n    userEmail: string,\r\n    ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric>\r\n  ): Promise<string> => {\r\n    if (\r\n      typeof subject !== 'string' ||\r\n      typeof body !== 'string' ||\r\n      typeof userEmail !== 'string' ||\r\n      !subject.trim() ||\r\n      !body.trim() ||\r\n      !userEmail.trim() ||\r\n      userEmail.trim().toLowerCase() === 'unknown' ||\r\n      subject.length > 1000 ||\r\n      body.length > 8000 ||\r\n      userEmail.length > 320\r\n    ) {\r\n      throw new Error('Eine Benutzer-E-Mail-Adresse sowie Subject und Body sind erforderlich.');\r\n    }\r\n\r\n    await invokePipeline(ctx, pipelineUrl, {\r\n      pSubject: subject, pBody: body, pUser: userEmail,\r\n    });\r\n    return acceptedMessage;\r\n  },\r\n  []\r\n)"
+    },
+    {
+      "name": "startApproval",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "startApproval"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<ApprovalRun>",
+        "fabricFunctionParameters": [
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric>",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func(\r\n  'startApproval',\r\n  async (\r\n    ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric>\r\n  ): Promise<ApprovalRun> => {\r\n    const history = ctx.getDataClient().Pipeline_run_History;\r\n    const id = randomUUID();\r\n    const approvalText = `Approval for ID ${randomInt(1, 1_000_000)}`;\r\n    // Persist the attempt before calling Fabric so a database outage cannot create an unlogged job.\r\n    await history.create({\r\n      id,\r\n      pipelineId: approvalPipelineId,\r\n      approvalText,\r\n      status: 'Starting',\r\n      isTerminal: false,\r\n      startedAt: new Date().toISOString(),\r\n    });\r\n\r\n    let run: ApprovalRun;\r\n    try {\r\n      const response = await invokePipeline(ctx, approvalPipelineUrl, { pApprovaltext: approvalText });\r\n      run = getApprovalRun(response);\r\n    } catch (error) {\r\n      const rejected = error instanceof PipelineStartError && error.rejected;\r\n      await history.update({ id }, {\r\n        status: rejected ? 'StartRejected' : 'StartUnconfirmed',\r\n        isTerminal: true,\r\n        syncError: rejected\r\n          ? 'Fabric hat den Start abgelehnt. Berechtigungen und Pipeline-Verlauf prüfen.'\r\n          : 'Start nicht bestätigt. Vor erneutem Start den Fabric-Pipeline-Verlauf prüfen.',\r\n      });\r\n      throw error;\r\n    }\r\n\r\n    try {\r\n      await history.update({ id }, { jobInstanceId: run.jobInstanceId, status: 'NotStarted' });\r\n    } catch {\r\n      throw new Error(`Pipeline gestartet, aber Run-ID nicht gespeichert: ${run.jobInstanceId}. Vor erneutem Start den Fabric-Pipeline-Verlauf prüfen.`);\r\n    }\r\n    return run;\r\n  },\r\n  []\r\n)"
+    },
+    {
+      "name": "getApprovalStatus",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "getApprovalStatus"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<string>",
+        "fabricFunctionParameters": [
+          {
+            "name": "jobInstanceId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric>",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func(\r\n  'getApprovalStatus',\r\n  async (\r\n    jobInstanceId: string,\r\n    ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric>\r\n  ): Promise<string> => readApprovalStatus(jobInstanceId, ctx),\r\n  []\r\n)"
+    },
+    {
+      "name": "syncApprovalRuns",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "syncApprovalRuns"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<{ synced: number; failed: number }>",
+        "fabricFunctionParameters": [
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric>",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func(\r\n  'syncApprovalRuns',\r\n  async (\r\n    ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric>\r\n  ): Promise<{ synced: number; failed: number }> => {\r\n    const history = ctx.getDataClient().Pipeline_run_History;\r\n    let cursor: string | undefined;\r\n    let synced = 0;\r\n    let failed = 0;\r\n    do {\r\n      const query = history.select([\r\n        'id', 'pipelineId', 'jobInstanceId', 'startedAt',\r\n      ]).where({ isTerminal: { eq: false } }).orderBy({ id: 'asc' }).first(100);\r\n      const page = await (cursor ? query.after(cursor) : query).executePaginated();\r\n      for (let offset = 0; offset < page.items.length; offset += 5) {\r\n        await Promise.all(page.items.slice(offset, offset + 5).map(async (run) => {\r\n          if (run.pipelineId !== approvalPipelineId) {\r\n            failed++;\r\n            await history.update({ id: run.id }, { syncError: 'Unbekannte Pipeline-ID. Konfiguration prüfen.' });\r\n            return;\r\n          }\r\n          if (!run.jobInstanceId) {\r\n            if (Date.now() - new Date(run.startedAt).getTime() > 120_000) {\r\n              await history.update({ id: run.id }, {\r\n                status: 'StartUnconfirmed',\r\n                isTerminal: true,\r\n                syncError: 'Keine Run-ID gespeichert. Vor erneutem Start den Fabric-Pipeline-Verlauf prüfen.',\r\n              });\r\n            }\r\n            return;\r\n          }\r\n          try {\r\n            const status = await readApprovalStatus(run.jobInstanceId, ctx);\r\n            // Another open browser may already have persisted the terminal result.\r\n            const current = await history.findById(run.id);\r\n            if (!current) throw new Error('Pipeline history row missing');\r\n            if (!current.isTerminal) {\r\n              await history.update({ id: run.id }, {\r\n                status,\r\n                isTerminal: terminalStatuses.has(status),\r\n                lastSyncedAt: new Date().toISOString(),\r\n                syncError: '',\r\n              });\r\n            }\r\n            synced++;\r\n          } catch {\r\n            failed++;\r\n            await history.update({ id: run.id }, {\r\n              syncError: 'Status nicht aktualisiert. Berechtigungen und Fabric-Verlauf prüfen; erneuter Versuch in 30 Sekunden.',\r\n            });\r\n          }\r\n        }));\r\n      }\r\n      if (page.hasNextPage && !page.endCursor) throw new Error('Die Datenbank hat keinen Paging-Cursor geliefert.');\r\n      cursor = page.hasNextPage ? page.endCursor : undefined;\r\n    } while (cursor);\r\n    return { synced, failed };\r\n  },\r\n  []\r\n)"
+    },
+    {
+      "name": "getJoke",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "getJoke"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<{ ok: boolean; text: string; error: string }>",
+        "fabricFunctionParameters": [
+          {
+            "name": "language",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "category",
+            "dataType": "string",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func(\r\n  'getJoke',\r\n  async (\r\n    language: string,\r\n    category: string\r\n  ): Promise<{ ok: boolean; text: string; error: string }> => {\r\n    if (!['de', 'en'].includes(language) || !jokeCategories.includes(category)) {\r\n      return { ok: false, text: '', error: 'Ungültige Sprache oder Kategorie.' };\r\n    }\r\n\r\n    const url = new URL(`https://v2.jokeapi.dev/joke/${category}`);\r\n    url.searchParams.set('lang', language);\r\n    url.searchParams.set('safe-mode', '');\r\n\r\n    let response: Response;\r\n    try {\r\n      response = await fetch(url, {\r\n        signal: AbortSignal.timeout(10000),\r\n        redirect: 'error',\r\n      });\r\n    } catch {\r\n      return { ok: false, text: '', error: 'Die JokeAPI ist nicht erreichbar oder die Anfrage hat zu lange gedauert.' };\r\n    }\r\n\r\n    if (response.status === 404) {\r\n      return { ok: false, text: '', error: 'Für diese Sprache und Kategorie wurde kein Witz gefunden.' };\r\n    }\r\n    if (!response.ok) {\r\n      return { ok: false, text: '', error: `Die JokeAPI hat die Anfrage abgelehnt (HTTP ${response.status}).` };\r\n    }\r\n\r\n    let data: unknown;\r\n    try {\r\n      data = await readJsonResponse(response);\r\n    } catch {\r\n      return { ok: false, text: '', error: 'Die Antwort der JokeAPI konnte nicht gelesen werden.' };\r\n    }\r\n    if (!data || typeof data !== 'object') {\r\n      return { ok: false, text: '', error: 'Die JokeAPI hat eine ungültige Antwort geliefert.' };\r\n    }\r\n    const joke = data as Record<string, unknown>;\r\n    if (joke.error !== false || joke.safe !== true || joke.lang !== language ||\r\n        (category !== 'Any' && joke.category !== category)) {\r\n      return { ok: false, text: '', error: 'Für diese Auswahl wurde kein passender Witz geliefert.' };\r\n    }\r\n    let text: string;\r\n    if (joke.type === 'single' && typeof joke.joke === 'string') {\r\n      text = joke.joke;\r\n    } else if (joke.type === 'twopart' && typeof joke.setup === 'string' && typeof joke.delivery === 'string') {\r\n      text = `${joke.setup}\\n\\n${joke.delivery}`;\r\n    } else {\r\n      return { ok: false, text: '', error: 'Die JokeAPI hat eine ungültige Antwort geliefert.' };\r\n    }\r\n    if (!text.trim() || text.length > 4000) {\r\n      return { ok: false, text: '', error: 'Die JokeAPI hat eine ungültige Antwort geliefert.' };\r\n    }\r\n    return { ok: true, text, error: '' };\r\n  },\r\n  []\r\n)"
+    }
+  ]
+}
