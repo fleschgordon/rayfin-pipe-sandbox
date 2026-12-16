@@ -122,20 +122,20 @@ describe('startApproval', () => {
       return new Response(null, {
       status: 202,
       headers: {
-        Location: `https://api.fabric.microsoft.com/v1/workspaces/48bf2aeb-43e2-4940-befa-ea6904740b90/items/8f3d30d0-e972-41f8-a742-67ff7587c96b/jobs/instances/${jobInstanceId}`,
+        Location: `https://api.fabric.microsoft.com/v1/workspaces/1678fbc7-ce98-474a-8ac4-40b8cd95340f/items/5460608e-b6f3-4224-91e9-649878db584c/jobs/instances/${jobInstanceId}`,
       },
       });
     });
     vi.stubGlobal('fetch', fetchMock);
     await expect(approvalHandler()(ctx)).resolves.toEqual({
       message: 'Fabric hat den Pipeline-Start angenommen. Das Ergebnis findest du im Pipeline-Verlauf.',
-      pipelineId: '8f3d30d0-e972-41f8-a742-67ff7587c96b',
+      pipelineId: '5460608e-b6f3-4224-91e9-649878db584c',
       jobInstanceId,
-      pipelineUrl: `https://app.fabric.microsoft.com/workloads/data-pipeline/monitoring/workspaces/48bf2aeb-43e2-4940-befa-ea6904740b90/pipelines/8f3d30d0-e972-41f8-a742-67ff7587c96b/${jobInstanceId}?experience=fabric-developer`,
+      pipelineUrl: `https://app.fabric.microsoft.com/workloads/data-pipeline/monitoring/workspaces/1678fbc7-ce98-474a-8ac4-40b8cd95340f/pipelines/5460608e-b6f3-4224-91e9-649878db584c/${jobInstanceId}?experience=fabric-developer`,
     });
     expect(fetchMock).toHaveBeenCalledOnce();
     const [url, options] = fetchMock.mock.calls[0];
-    expect(url).toBe('https://api.fabric.microsoft.com/v1/workspaces/48bf2aeb-43e2-4940-befa-ea6904740b90/items/8f3d30d0-e972-41f8-a742-67ff7587c96b/jobs/Execute/instances');
+    expect(url).toBe('https://api.fabric.microsoft.com/v1/workspaces/1678fbc7-ce98-474a-8ac4-40b8cd95340f/items/5460608e-b6f3-4224-91e9-649878db584c/jobs/Execute/instances');
     expect(options.method).toBe('POST');
     expect(options.headers.Authorization).toBe('Bearer token');
     const payload = JSON.parse(options.body);
@@ -198,7 +198,7 @@ describe('startApproval', () => {
 describe('syncApprovalRuns', () => {
   const openRun = {
     id: 'b3e90f83-855b-4ce8-918c-dcc3ebbb2614',
-    pipelineId: '8f3d30d0-e972-41f8-a742-67ff7587c96b',
+    pipelineId: '5460608e-b6f3-4224-91e9-649878db584c',
     jobInstanceId: 'a7afba21-c212-4bef-962f-7a2cac955160',
     startedAt: new Date().toISOString(),
   };
@@ -266,7 +266,7 @@ describe('getApprovalStatus', () => {
       { Tokens: { Fabric: 'token' } },
     )).resolves.toBe('InProgress');
     const [url, options] = fetchMock.mock.calls[0];
-    expect(url).toBe('https://api.fabric.microsoft.com/v1/workspaces/48bf2aeb-43e2-4940-befa-ea6904740b90/items/8f3d30d0-e972-41f8-a742-67ff7587c96b/jobs/instances/a7afba21-c212-4bef-962f-7a2cac955160');
+    expect(url).toBe('https://api.fabric.microsoft.com/v1/workspaces/1678fbc7-ce98-474a-8ac4-40b8cd95340f/items/5460608e-b6f3-4224-91e9-649878db584c/jobs/instances/a7afba21-c212-4bef-962f-7a2cac955160');
     expect(options.headers.Authorization).toBe('Bearer token');
     expect(options.signal).toBeInstanceOf(AbortSignal);
   });

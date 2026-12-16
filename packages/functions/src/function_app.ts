@@ -8,10 +8,11 @@ import {
 
 const udf = new UserDataFunctions();
 
-const workspaceId = '48bf2aeb-43e2-4940-befa-ea6904740b90';
-const approvalPipelineId = '8f3d30d0-e972-41f8-a742-67ff7587c96b';
+const workspaceId = '1678fbc7-ce98-474a-8ac4-40b8cd95340f';
+const messagePipelineId = 'e915876b-9782-4b79-a644-b08f7cd8363e';
+const approvalPipelineId = '5460608e-b6f3-4224-91e9-649878db584c';
 const pipelineUrl =
-  `https://api.fabric.microsoft.com/v1/workspaces/${workspaceId}/items/432c0d6b-68ba-49bd-9ae1-f7d23a6ba3ba/jobs/Execute/instances`;
+  `https://api.fabric.microsoft.com/v1/workspaces/${workspaceId}/items/${messagePipelineId}/jobs/Execute/instances`;
 const approvalPipelineUrl =
   `https://api.fabric.microsoft.com/v1/workspaces/${workspaceId}/items/${approvalPipelineId}/jobs/Execute/instances`;
 const approvalStatusUrl =

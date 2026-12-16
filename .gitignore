@@ -45,3 +45,6 @@ rayfin.config.json
 *.njsproj
 *.sln
 *.sw?
+packages/functions/deploymetadata.json
+packages/functions/deploymetadata.json
+packages/functions/src/secrets.generated.ts
