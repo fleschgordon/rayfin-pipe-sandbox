@@ -131,9 +131,9 @@ describe('App', () => {
   it('starts the approval pipeline and only reports acceptance', async () => {
     invokeApproval.mockResolvedValue({
       message: 'Fabric hat den Pipeline-Start angenommen. Das Ergebnis findest du im Pipeline-Verlauf.',
-      pipelineId: '8f3d30d0-e972-41f8-a742-67ff7587c96b',
+      pipelineId: '5460608e-b6f3-4224-91e9-649878db584c',
       jobInstanceId: 'a7afba21-c212-4bef-962f-7a2cac955160',
-      pipelineUrl: 'https://app.fabric.microsoft.com/workloads/data-pipeline/monitoring/workspaces/48bf2aeb-43e2-4940-befa-ea6904740b90/pipelines/8f3d30d0-e972-41f8-a742-67ff7587c96b/a7afba21-c212-4bef-962f-7a2cac955160?experience=fabric-developer',
+      pipelineUrl: 'https://app.fabric.microsoft.com/workloads/data-pipeline/monitoring/workspaces/1678fbc7-ce98-474a-8ac4-40b8cd95340f/pipelines/5460608e-b6f3-4224-91e9-649878db584c/a7afba21-c212-4bef-962f-7a2cac955160?experience=fabric-developer',
     });
     render(<App />);
     fireEvent.click(screen.getByRole('tab', { name: 'Pipeline Approval' }));
@@ -171,7 +171,7 @@ describe('App', () => {
   it('reads SQL rows and applies sorting, cursor paging, page size and status filters on the server', async () => {
     query.executePaginated.mockResolvedValue({
       items: [{
-        id: 'row1', pipelineId: '8f3d30d0-e972-41f8-a742-67ff7587c96b',
+        id: 'row1', pipelineId: '5460608e-b6f3-4224-91e9-649878db584c',
         jobInstanceId: 'a7afba21-c212-4bef-962f-7a2cac955160',
         approvalText: 'Approval for ID 42', status: 'Completed',
         startedAt: '2026-11-17T07:00:00Z', lastSyncedAt: '2026-11-17T07:01:00Z',

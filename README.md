@@ -12,7 +12,7 @@ Hover over the app's upper-right corner to reveal a `?` link to the MANAMANA Eas
 which opens the linked YouTube video in a new tab; keyboard focus also reveals it.
 This corner belongs to the app, not the surrounding Fabric portal frame.
 
-The app starts `pSendTeamsMessage` in the `Rayfin_fleschgordon` workspace,
+The app starts `pSendTeamsMessage` in the `Rayfin_PROD_fleschgordon` workspace,
 passing the Subject and Body fields as `pSubject` and `pBody`, and the Rayfin
 session's email address as `pUser`. The workspace and pipeline IDs are fixed in
 `packages/functions/src/function_app.ts`.

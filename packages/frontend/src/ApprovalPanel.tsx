@@ -24,7 +24,7 @@ function formatDate(value: string | Date | null | undefined) {
 function runUrl(run: PipelineRunRecord) {
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!run.jobInstanceId || !uuid.test(run.jobInstanceId) || !uuid.test(run.pipelineId)) return undefined;
-  return `https://app.fabric.microsoft.com/workloads/data-pipeline/monitoring/workspaces/48bf2aeb-43e2-4940-befa-ea6904740b90/pipelines/${run.pipelineId}/${run.jobInstanceId}?experience=fabric-developer`;
+  return `https://app.fabric.microsoft.com/workloads/data-pipeline/monitoring/workspaces/1678fbc7-ce98-474a-8ac4-40b8cd95340f/pipelines/${run.pipelineId}/${run.jobInstanceId}?experience=fabric-developer`;
 }
 
 export function ApprovalPanel() {
