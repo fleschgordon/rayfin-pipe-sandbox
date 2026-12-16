@@ -54,7 +54,7 @@ describe('App', () => {
     const headerVersion = environment.nextElementSibling;
     const themeButton = screen.getByRole('button', { name: /Design/ });
     expect(environment.parentElement?.children).toHaveLength(2);
-    expect(headerVersion).toHaveTextContent('Version 0.9.9.2');
+    expect(headerVersion).toHaveTextContent('Version 0.9.9.3');
     expect(environment.nextElementSibling).toBe(headerVersion);
     expect(environment.parentElement?.nextElementSibling).toBe(themeButton);
     expect(screen.getByText('user@example.test')).toBeVisible();
@@ -101,8 +101,9 @@ describe('App', () => {
     const first = screen.getByRole('tab', { name: 'Pipeline Invoke' });
     const approval = screen.getByRole('tab', { name: 'Pipeline Approval' });
     const external = screen.getByRole('tab', { name: 'External Functions' });
+    const todo = screen.getByRole('tab', { name: 'Todo' });
     const version = screen.getByRole('tab', { name: 'Version' });
-    expect(screen.getAllByRole('tab')).toEqual([first, approval, external, version]);
+    expect(screen.getAllByRole('tab')).toEqual([first, approval, external, todo, version]);
     first.focus();
     fireEvent.keyDown(first, { key: 'ArrowRight' });
     expect(approval).toHaveFocus();
@@ -110,8 +111,10 @@ describe('App', () => {
     expect(external).toHaveFocus();
     expect(screen.getByRole('combobox', { name: 'Sprache' })).toHaveValue('de');
     fireEvent.keyDown(external, { key: 'ArrowRight' });
+    expect(todo).toHaveFocus();
+    fireEvent.keyDown(todo, { key: 'ArrowRight' });
     expect(version).toHaveFocus();
-    expect(screen.getByRole('heading', { name: 'Version 0.9.9.2' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Version 0.9.9.3' })).toBeVisible();
     fireEvent.keyDown(version, { key: 'ArrowRight' });
     expect(first).toHaveFocus();
     fireEvent.keyDown(first, { key: 'ArrowLeft' });
@@ -128,7 +131,8 @@ describe('App', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('tab', { name: 'Version' }));
     const panel = screen.getByRole('tabpanel', { name: 'Version' });
-    expect(panel).toHaveTextContent('Version 0.9.9.2');
+    expect(panel).toHaveTextContent('Version 0.9.9.3');
+    expect(panel).toHaveTextContent('persönliche Todo-Verwaltung');
     expect(panel).toHaveTextContent('Environment wird als Text im Header angezeigt');
     expect(panel).toHaveTextContent('Offene Läufe werden alle 30 Sekunden synchronisiert');
     expect(panel).not.toHaveTextContent('MANAMANA');

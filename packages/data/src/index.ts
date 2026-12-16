@@ -6,6 +6,7 @@
 //-----------------------------------------------------------------------
 
 import { Pipeline_run_History } from './Pipeline_run_History.js';
+import { Todo } from './Todo.js';
 import type { UniversalAppSchema } from '@rayfin-app/shared';
 
 /**
@@ -22,6 +23,6 @@ import type { UniversalAppSchema } from '@rayfin-app/shared';
  * refused at validation time. See the `data-modeling` skill.
  */
 export type { UniversalAppSchema };
-export { Pipeline_run_History };
+export { Pipeline_run_History, Todo };
 
-export const schema = [Pipeline_run_History];
+export const schema = [Pipeline_run_History, Todo];

@@ -2,7 +2,10 @@
 
 ## Rayfin Orchestrator
 
-### Version 0.9.9.2
+### Version 0.9.9.3
+
+Die persönliche Todo-Verwaltung speichert Aufgaben in der bestehenden SQL-Datenbank.
+Todos können angelegt, bearbeitet, erledigt und gelöscht werden.
 
 Environment wird als Text im Header angezeigt.
 

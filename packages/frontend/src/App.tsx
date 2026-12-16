@@ -5,9 +5,10 @@ import { useTheme } from '@/hooks/theme.context';
 import { getRayfinClient } from '@/lib/rayfin-client';
 import { ApprovalPanel } from './ApprovalPanel';
 import { JokePanel } from './JokePanel';
+import { TodoPanel } from './TodoPanel';
 
-const appVersion = '0.9.9.2';
-const tabs = ['pipeline', 'approval', 'external', 'version'] as const;
+const appVersion = '0.9.9.3';
+const tabs = ['pipeline', 'approval', 'external', 'todo', 'version'] as const;
 type Tab = (typeof tabs)[number];
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
   const pipelineTab = useRef<HTMLButtonElement>(null);
   const approvalTab = useRef<HTMLButtonElement>(null);
   const externalTab = useRef<HTMLButtonElement>(null);
+  const todoTab = useRef<HTMLButtonElement>(null);
   const versionTab = useRef<HTMLButtonElement>(null);
   const { session } = useAuth();
   const { isDark, toggleTheme } = useTheme();
@@ -38,7 +40,7 @@ function App() {
     else return;
     event.preventDefault();
     setActiveTab(next);
-    const refs = { pipeline: pipelineTab, approval: approvalTab, external: externalTab, version: versionTab };
+    const refs = { pipeline: pipelineTab, approval: approvalTab, external: externalTab, todo: todoTab, version: versionTab };
     refs[next].current?.focus();
   }
 
@@ -78,7 +80,7 @@ function App() {
       >
         ?
       </a>
-      <div className={`mx-auto ${activeTab === 'approval' ? 'max-w-7xl' : 'max-w-2xl'}`}>
+      <div className={`mx-auto ${activeTab === 'approval' || activeTab === 'todo' ? 'max-w-7xl' : 'max-w-2xl'}`}>
         <header className="mb-800 flex items-start justify-between gap-400">
           <div>
             <p className="mb-200 text-200 font-semibold uppercase tracking-widest text-primary">
@@ -149,6 +151,20 @@ function App() {
             className="border-b-2 border-transparent px-400 py-300 text-300 font-semibold text-muted-foreground aria-selected:border-primary aria-selected:text-primary focus-visible:outline-2 focus-visible:outline-ring"
           >
             External Functions
+          </button>
+          <button
+            ref={todoTab}
+            id="tab-todo"
+            role="tab"
+            type="button"
+            aria-selected={activeTab === 'todo'}
+            aria-controls="panel-todo"
+            tabIndex={activeTab === 'todo' ? 0 : -1}
+            onClick={() => setActiveTab('todo')}
+            onKeyDown={handleTabKey}
+            className="border-b-2 border-transparent px-400 py-300 text-300 font-semibold text-muted-foreground aria-selected:border-primary aria-selected:text-primary focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            Todo
           </button>
           <button
             ref={versionTab}
@@ -231,9 +247,16 @@ function App() {
         <section id="panel-external" role="tabpanel" aria-labelledby="tab-external" hidden={activeTab !== 'external'} className="rounded-xl border border-border bg-card p-600 shadow-sm sm:p-800">
           <JokePanel />
         </section>
+        <section id="panel-todo" role="tabpanel" aria-labelledby="tab-todo" hidden={activeTab !== 'todo'} className="rounded-xl border border-border bg-card p-600 shadow-sm sm:p-800">
+          {activeTab === 'todo' ? <TodoPanel /> : null}
+        </section>
         <section id="panel-version" role="tabpanel" aria-labelledby="tab-version" hidden={activeTab !== 'version'} className="rounded-xl border border-border bg-card p-600 shadow-sm sm:p-800">
           <h2 className="text-500 font-semibold">Version {appVersion}</h2>
           <p className="mt-400 text-300 text-muted-foreground">
+            Die persönliche Todo-Verwaltung speichert Aufgaben in der bestehenden SQL-Datenbank.
+            Todos können angelegt, bearbeitet, erledigt und gelöscht werden.
+          </p>
+          <p className="mt-200 text-300 text-muted-foreground">
             Environment wird als Text im Header angezeigt.
           </p>
           <p className="mt-200 text-300 text-muted-foreground">

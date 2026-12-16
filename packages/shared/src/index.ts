@@ -17,6 +17,21 @@ export interface PipelineRunRecord {
   syncError?: string | null;
 }
 
+export interface TodoRecord {
+  id: string;
+  title: string;
+  description?: string | null;
+  status: 'open' | 'in-progress' | 'done';
+  priority: 'low' | 'medium' | 'high';
+  dueDate?: string | null;
+  completed: boolean;
+  completedAt?: string | Date | null;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+  owner_id: string;
+}
+
 export type UniversalAppSchema = {
   Pipeline_run_History: PipelineRunRecord;
+  Todo: TodoRecord;
 };
